@@ -1,0 +1,10 @@
+[target.'cfg(target_os = "macos")']
+# `screencapturekit`'s build.rs links a static Swift bridge (Swift Concurrency) and emits
+# `cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift`, which Cargo does not forward from dependency
+# crates to downstream binaries. Set the portable system Swift rpath here instead.
+rustflags = ["-C", "link-arg=-Wl,-rpath,/usr/lib/swift"]
+
+[env]
+# Matches `SCScreenshotManager` (macOS 14.0+) and avoids deployment-target mismatch warnings
+# against `screencapturekit`'s Swift bridge (`.macOS(.v13)`). Ignored on Linux; override via env.
+MACOSX_DEPLOYMENT_TARGET = { value = "14.0", force = false }

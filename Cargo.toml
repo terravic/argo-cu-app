@@ -1,0 +1,53 @@
+[package]
+name = "argocu"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Local-first macOS computer-use and automation agent powered by Ollama"
+
+[features]
+default = []
+data-duckdb = ["dep:duckdb"]
+
+[dependencies]
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "6"
+duckdb = { version = "1", default-features = false, features = ["bundled", "json", "parquet"], optional = true }
+fast_image_resize = "5"
+grep-regex = "0.1"
+grep-searcher = "0.1"
+ignore = "0.4"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+libc = "0.2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "io-util", "time", "signal", "sync"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-core-foundation = { version = "0.3", features = ["CFArray", "CFCGTypes", "CFDictionary", "CFMachPort", "CFNumber", "CFRunLoop", "CFString"] }
+objc2-core-graphics = { version = "0.3", features = ["std", "bitflags", "libc", "CGDirectDisplay", "CGError", "CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation", "CGWindow"] }
+screencapturekit = { version = "1", features = ["macos_14_0"] }
+
+[dev-dependencies]
+wiremock = "0.6"
+
+# Prevent libduckdb-sys from emitting multi-GB DWARF debug info when testing `--features data-duckdb`.
+[profile.dev.package.libduckdb-sys]
+debug = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+# Keep unwinding enabled so panic hooks can release held OS keys and kill active child groups.
+panic = "unwind"

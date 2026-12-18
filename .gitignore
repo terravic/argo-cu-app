@@ -3,3 +3,4 @@
 *.swo
 .DS_Store
 .env
+MACOS_SETUP.md
